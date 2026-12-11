@@ -231,7 +231,7 @@ namespace bHapticsSimHub
 
             if (_websocket != null)
             {
-                _websocket.Close();
+                _websocket.CloseAsync();
             }
         }
     }
