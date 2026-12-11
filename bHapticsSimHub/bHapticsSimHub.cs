@@ -1,4 +1,5 @@
 ﻿using GameReaderCommon;
+using GameReaderCommon.Feedback;
 using Newtonsoft.Json;
 using SimHub.Plugins;
 using SimHub.Plugins.DataPlugins.ShakeItV3.UI.Effects;
@@ -13,6 +14,8 @@ namespace bHapticsSimHub
     [PluginName("bHaptics SimHub Plugin")]
     public class bHapticsSimHub : IPlugin, IDataPlugin, IWPFSettingsV2
     {
+        private const string GranTurismo7 = "GranTurismo7";
+
         private int _playCounterLeft = 0;
         private int _playCounterRight = 0;
         private int _playCounterLeftHigh = 0;
@@ -66,6 +69,14 @@ namespace bHapticsSimHub
             {
                 //SimhubUtils.WriteLog($"DataUpdate NewData: {JsonConvert.SerializeObject(data.NewData, Formatting.Indented)}");
 
+                var isGranTurismo7 = data.GameName == GranTurismo7;
+
+                // While GT7 is paused, SimHub still reports the game as running and repeats the last packet.
+                if (isGranTurismo7 && data.GamePaused)
+                {
+                    return;
+                }
+
                 var values = new int[32];
                 var sleeves_l_values = new int[3];
                 var sleeves_r_values = new int[3];
@@ -96,9 +107,12 @@ namespace bHapticsSimHub
 
                 if (data.NewData.Rpms > 0)
                 {
-                    var rpm = SimhubUtils.CalculateRpmOutput(data.NewData.Rpms, data.NewData.MaxRpm);
+                    var maxRpm = isGranTurismo7
+                        ? SimhubUtils.GetGranTurismo7MaxRpm(data.NewData)
+                        : data.NewData.MaxRpm;
+                    var rpm = SimhubUtils.CalculateRpmOutput(data.NewData.Rpms, maxRpm);
                     ApplyEffect("RPM_RATIO", rpm);
-                    SimhubUtils.WriteLog($"DataUpdate Rpms: {data.NewData.Rpms},  MaxRpm: {data.NewData.MaxRpm}, rpm ratio: {rpm} ");
+                    SimhubUtils.WriteLog($"DataUpdate Rpms: {data.NewData.Rpms},  MaxRpm: {maxRpm}, rpm ratio: {rpm} ");
 
                     var rpmArr = Utils.GetMotorValue(SimhubViewModel.Instance.Items[1].MotorInfos);
                     var rpmLArr = Utils.GetSleeveLMotorValue(SimhubViewModel.Instance.SleevesItems[1].MotorInfos);
@@ -169,7 +183,7 @@ namespace bHapticsSimHub
                     var resR = Utils.GetSleeveLMotorValue(SimhubViewModel.Instance.SleevesItems[5].MotorInfos);
 
                     var wheelRumble = data.NewData.FeedbackData.FrontLeftWheelRumble * rumbleRatio;
-                    var allamplitude = data.NewData.FeedbackData.overallamplitude[0];
+                    var allamplitude = GetWheelAmplitude(data.NewData.FeedbackData, 0, isGranTurismo7);
 
                     if (data.NewData.SpeedKmh < 50)
                     {
@@ -191,7 +205,7 @@ namespace bHapticsSimHub
                     var resR = Utils.GetSleeveLMotorValue(SimhubViewModel.Instance.SleevesItems[6].MotorInfos);
 
                     var wheelRumble = data.NewData.FeedbackData.FrontRightWheelRumble * rumbleRatio;
-                    var allamplitude = data.NewData.FeedbackData.overallamplitude[1];
+                    var allamplitude = GetWheelAmplitude(data.NewData.FeedbackData, 1, isGranTurismo7);
                     if (data.NewData.SpeedKmh < 50)
                     {
                         allamplitude *= speedRatio;
@@ -212,7 +226,7 @@ namespace bHapticsSimHub
                     var resR = Utils.GetSleeveLMotorValue(SimhubViewModel.Instance.SleevesItems[7].MotorInfos);
 
                     var wheelRumble = data.NewData.FeedbackData.RearLeftWheelRumble * rumbleRatio;
-                    var allamplitude = data.NewData.FeedbackData.overallamplitude[2];
+                    var allamplitude = GetWheelAmplitude(data.NewData.FeedbackData, 2, isGranTurismo7);
                     if (data.NewData.SpeedKmh < 50)
                     {
                         allamplitude *= speedRatio;
@@ -234,7 +248,7 @@ namespace bHapticsSimHub
                     var resR = Utils.GetSleeveLMotorValue(SimhubViewModel.Instance.SleevesItems[8].MotorInfos);
 
                     var wheelRumble = data.NewData.FeedbackData.RearRightWheelRumble * rumbleRatio;
-                    var allamplitude = data.NewData.FeedbackData.overallamplitude[3];
+                    var allamplitude = GetWheelAmplitude(data.NewData.FeedbackData, 3, isGranTurismo7);
                     if (data.NewData.SpeedKmh < 50)
                     {
                         allamplitude *= speedRatio;
@@ -368,6 +382,14 @@ namespace bHapticsSimHub
                 SimhubUtils.WriteLog("Game is not running");
             }
         }
+
+        // SimHub reports GT7 kerb contact as rumble 1 with overallamplitude 0.
+        private static double GetWheelAmplitude(FeedbackData feedback, int wheel, bool isGranTurismo7)
+        {
+            var amplitude = feedback.overallamplitude[wheel];
+            return isGranTurismo7 && amplitude == 0 ? 1 : amplitude;
+        }
+
         private void ApplyEffect(string effectName, double intensity)
         {
             // Implementation would connect to your force feedback system

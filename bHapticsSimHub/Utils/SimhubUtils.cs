@@ -1,4 +1,5 @@
-﻿using GameReaderCommon.Feedback;
+﻿using GameReaderCommon;
+using GameReaderCommon.Feedback;
 using System;
 using System.Windows.Markup;
 
@@ -80,6 +81,31 @@ namespace bHapticsSimHub
 
             // 50-85% 구간
             return 0;
+        }
+
+        // For GT7, SimHub's MaxRpm is the highest RPM seen so far, so it equals the current RPM until the engine
+        // has been revved out. The game's own rev limiter alert RPM is in the raw packet.
+        public static double GetGranTurismo7MaxRpm(StatusDataBase data)
+        {
+            try
+            {
+                var raw = data.GetRawDataObject();
+                var field = raw?.GetType().GetField("MaxAlertRPM");
+                if (field != null)
+                {
+                    var maxAlertRpm = Convert.ToDouble(field.GetValue(raw));
+                    if (maxAlertRpm > 0)
+                    {
+                        return maxAlertRpm;
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                WriteErrorLog($"GetGranTurismo7MaxRpm Exception {e.Message}");
+            }
+
+            return data.MaxRpm;
         }
 
         public static bool DetermineSurface(double slip, double rumble)
