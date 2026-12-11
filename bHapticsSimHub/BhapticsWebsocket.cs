@@ -15,6 +15,7 @@ namespace bHapticsSimHub
         private string _version = "1.0.2";
         private string _url = "wss://127.0.0.1:15882/v3/feedback";
         private bool _websocketConnected = false;
+        private volatile bool _shuttingDown = false;
 
         public BhapticsWebsocket(string appId, string apiKey, bool retry = true)
         {
@@ -26,6 +27,11 @@ namespace bHapticsSimHub
 
         private void TimerOnElapsed(object o, ElapsedEventArgs args)
         {
+            if (_shuttingDown)
+            {
+                return;
+            }
+
             if (!_websocketConnected)
             {
                 SimHub.Logging.Current.Warn("[bHaptics] RetryConnect()");
@@ -71,6 +77,11 @@ namespace bHapticsSimHub
             SimHub.Logging.Current.Info($"[bHaptics] ws onClose");
             _websocketConnected = false;
 
+            if (_shuttingDown)
+            {
+                return;
+            }
+
             if (_timer == null)
             {
                 _timer = new Timer(3 * 1000); // 3 sec
@@ -91,8 +102,15 @@ namespace bHapticsSimHub
         private void Websocket_OnOpen(object sender, System.EventArgs e)
         {
             SimHub.Logging.Current.Info($"[bHaptics] ws onOpen");
+
+            if (_shuttingDown)
+            {
+                _websocket.CloseAsync();
+                return;
+            }            
+
             _websocketConnected = true;
-            
+
             Send(Sdk2Message.SdkAuthenticationMessage(new AuthenticationMessage()
             {
                 ApplicationId = _appId,
@@ -190,6 +208,30 @@ namespace bHapticsSimHub
             catch (Exception e)
             {
                 Console.Write($"{e.Message} {e}\n");
+            }
+        }
+
+        public void Shutdown()
+        {
+            if (_shuttingDown)
+            {
+                return;
+            }
+
+            _shuttingDown = true;
+            _websocketConnected = false;
+
+            if (_timer != null)
+            {
+                _timer.Stop();
+                _timer.Elapsed -= TimerOnElapsed;
+                _timer.Dispose();
+                _timer = null;
+            }
+
+            if (_websocket != null)
+            {
+                _websocket.Close();
             }
         }
     }

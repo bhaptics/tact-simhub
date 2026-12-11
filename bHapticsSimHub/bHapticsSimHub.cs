@@ -39,6 +39,10 @@ namespace bHapticsSimHub
 
         public void End(PluginManager pluginManager)
         {
+            if (_websocket != null)
+            {
+                _websocket.Shutdown();
+            }
         }
 
         public System.Windows.Controls.Control GetWPFSettingsControl(PluginManager pluginManager)
