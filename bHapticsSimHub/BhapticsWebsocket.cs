@@ -105,6 +105,7 @@ namespace bHapticsSimHub
 
             if (_shuttingDown)
             {
+                _websocket.CloseAsync();
                 return;
             }            
 

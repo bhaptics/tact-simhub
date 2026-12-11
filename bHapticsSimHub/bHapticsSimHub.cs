@@ -42,7 +42,6 @@ namespace bHapticsSimHub
             if (_websocket != null)
             {
                 _websocket.Shutdown();
-                _websocket = null;
             }
         }
 
