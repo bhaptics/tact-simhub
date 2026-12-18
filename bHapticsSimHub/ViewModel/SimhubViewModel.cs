@@ -415,9 +415,17 @@ namespace bHapticsSimHub
             }
 
             var data = JsonConvert.DeserializeObject<Profile>(content);
-            if (data?.TactSuit == null || data.TactSleeve == null)
+            // Playback directly indexes suit effect 15 and sleeve effect 12.
+            if (data?.TactSuit == null || data.TactSuit.Count < 16 ||
+                data.TactSleeve == null || data.TactSleeve.Count < 13)
             {
-                return "The selected file does not contain a valid profile.";
+                return "The profile must contain at least 16 suit effects and 13 sleeve effects.";
+            }
+
+            // Motor mapping expects 16 suit slots and 6 sleeve slots per effect.
+            if (!HasValidMotorSlots(data.TactSuit, 16) || !HasValidMotorSlots(data.TactSleeve, 6))
+            {
+                return "The profile contains missing or invalid motor slots.";
             }
 
             var profileToSave = new SimhubProfile { Id = id, Profile = data, IsDefault = false };
@@ -430,6 +438,12 @@ namespace bHapticsSimHub
             Profiles.Add(profileToSave);
             SelectedProfile = profileToSave;
             return null;
+        }
+
+        private static bool HasValidMotorSlots(ObservableCollection<EffectProfile> effects, int expectedSlots)
+        {
+            return effects.All(effect => effect?.MotorInfos?.Count == expectedSlots &&
+                                         effect.MotorInfos.All(motor => motor != null));
         }
 
         private void Reset(object obj)
