@@ -43,8 +43,8 @@
     <Reference Include="GameReaderCommon">
       <HintPath>C:\Program Files (x86)\SimHub\GameReaderCommon.dll</HintPath>
     </Reference>
-    <Reference Include="LiteDB, Version=5.0.18.0, Culture=neutral, PublicKeyToken=4ee40123013c9f27, processorArchitecture=MSIL">
-      <SpecificVersion>True</SpecificVersion>
+    <Reference Include="LiteDB">
+      <SpecificVersion>False</SpecificVersion>
       <HintPath>C:\Program Files (x86)\SimHub\LiteDB.dll</HintPath>
       <Private>False</Private>
     </Reference>
