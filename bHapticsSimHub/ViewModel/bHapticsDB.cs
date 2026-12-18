@@ -57,8 +57,18 @@ namespace bHapticsSimHub.ViewModel
                     Upgrade = true,
                 };
 
-                _bhapticsDb = new LiteDatabase(_connectionString);
-                _bhapticsDb.GetCollection<SimhubProfile>("SimhubProfile").Count();
+                var database = new LiteDatabase(_connectionString);
+                try
+                {
+                    // Shared mode opens the file on the first operation.
+                    database.GetCollection<SimhubProfile>("SimhubProfile").Count();
+                    _bhapticsDb = database;
+                }
+                catch
+                {
+                    database.Dispose();
+                    throw;
+                }
             }
             catch (Exception e)
             {

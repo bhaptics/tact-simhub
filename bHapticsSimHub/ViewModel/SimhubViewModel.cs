@@ -219,10 +219,12 @@ namespace bHapticsSimHub
 
             InitializeMotors();
 
+            // The bundled General profile does not depend on the custom profile database.
+            InitProfile();
+
             _db = new bHapticsDB();
-            _db.Initialized += async() =>
+            _db.Initialized += () =>
             {
-                await InitProfile();
 
                 var result = _db.GetSimhubProfileList();
                 SimhubUtils.WriteLog($"Initialized DB result: {result.Count}");
@@ -234,15 +236,6 @@ namespace bHapticsSimHub
                     }
                 }
 
-                Profiles = new ObservableCollection<SimhubProfile>(Profiles.OrderByDescending(x => x.IsDefault));
-
-                SelectedProfile = Profiles[0];
-
-                Items = new ObservableCollection<EffectProfile>(SelectedProfile.Profile.TactSuit);
-                SleevesItems = new ObservableCollection<EffectProfile>(SelectedProfile.Profile.TactSleeve);
-
-                OnPropertyChanged(nameof(Items));
-                OnPropertyChanged(nameof(SleevesItems));
                 OnPropertyChanged(nameof(Profiles));
             };
             _db.Initialize();
@@ -298,7 +291,7 @@ namespace bHapticsSimHub
             }
         }
 
-        private async Task InitProfile()
+        private void InitProfile()
         {
             try
             {
@@ -307,7 +300,7 @@ namespace bHapticsSimHub
                 using (StreamReader reader = new StreamReader(stream))
                 {
                     string jsonContent = reader.ReadToEnd();
-                    var result = await SetProfile(jsonContent);
+                    var result = SetProfile(jsonContent);
                     if (result != null)
                     {
                         var profile = new SimhubProfile
@@ -363,7 +356,7 @@ namespace bHapticsSimHub
             }
         }
 
-        private async Task<Profile> SetProfile(string content)
+        private Profile SetProfile(string content)
         {
             SimhubUtils.WriteLog("SetProfile");
             var data = JsonConvert.DeserializeObject<Profile>(content);
@@ -400,9 +393,9 @@ namespace bHapticsSimHub
 
                     if (Path.GetExtension(filePath).ToLower() == ".bhaptics")
                     {
-                        Task.Run(async() =>
+                        Task.Run(() =>
                         {
-                            var result = await SetProfile(content);
+                            var result = SetProfile(content);
                             if (result != null)
                             {
                                 var profile = new SimhubProfile
