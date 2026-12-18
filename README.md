@@ -5,6 +5,10 @@ This is a SimHub plugin for [bHaptics devices](https://bhap.it/43z0cOb)
 * [bHaptics Player](https://bhap.it/42eQG0l) (v2.5.6.72 or higher)
 * [SimHub installation](https://www.simhubdash.com/download-2/)
 
+Use the LiteDB 5 build of this plugin with SimHub 9.13.12. If your SimHub still ships LiteDB 4, use [plugin v1.0.3](https://github.com/bhaptics/tact-simhub/releases/tag/v1.0.3).
+
+On first launch with LiteDB 5, the plugin upgrades the existing profile database in place. Before updating, close SimHub and back up `%LOCALAPPDATA%\bHaptics\bHapticsSimhubProfile.bh` if it exists. Restore that backup if you need to return to a LiteDB 4 setup.
+
 ## Installation
 ### 1. Download [the bHapticsSimHub.dll file](https://github.com/bhaptics/tact-simhub/releases/latest) from releases page
 ![download tact-simhub.dll file](images/download-tact-simhub.gif)

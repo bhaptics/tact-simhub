@@ -53,14 +53,17 @@ namespace bHapticsSimHub.ViewModel
                 _connectionString = new ConnectionString()
                 {
                     Filename = @bHapticsDir + "bHapticsSimhubProfile.bh",
-                    Mode = LiteDB.FileMode.Shared,
+                    Connection = LiteDB.ConnectionType.Shared,
+                    Upgrade = true,
                 };
 
                 _bhapticsDb = new LiteDatabase(_connectionString);
+                _bhapticsDb.GetCollection<SimhubProfile>("SimhubProfile").Count();
             }
             catch (Exception e)
             {
                 SimhubUtils.WriteErrorLog($"InitializeDatabase() Exception {e.Message}");
+                throw;
             }
         }
         public void InsertSimhubProfile(SimhubProfile profile)
