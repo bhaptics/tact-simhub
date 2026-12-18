@@ -53,29 +53,49 @@ namespace bHapticsSimHub.ViewModel
                 _connectionString = new ConnectionString()
                 {
                     Filename = @bHapticsDir + "bHapticsSimhubProfile.bh",
-                    Mode = LiteDB.FileMode.Shared,
+                    Connection = LiteDB.ConnectionType.Shared,
+                    Upgrade = true,
                 };
 
-                _bhapticsDb = new LiteDatabase(_connectionString);
+                var database = new LiteDatabase(_connectionString);
+                try
+                {
+                    // Shared mode opens the file on the first operation.
+                    database.GetCollection<SimhubProfile>("SimhubProfile").Count();
+                    _bhapticsDb = database;
+                }
+                catch
+                {
+                    database.Dispose();
+                    throw;
+                }
             }
             catch (Exception e)
             {
                 SimhubUtils.WriteErrorLog($"InitializeDatabase() Exception {e.Message}");
+                throw;
             }
         }
-        public void InsertSimhubProfile(SimhubProfile profile)
+        public bool TryInsertSimhubProfile(SimhubProfile profile)
         {
+            var database = _bhapticsDb;
+            if (database == null)
+            {
+                SimhubUtils.WriteErrorLog("Cannot insert custom profile: database is not available.");
+                return false;
+            }
+
             try
             {
-                var col = _bhapticsDb.GetCollection<SimhubProfile>("SimhubProfile");
-                col.Insert(profile);
+                database.GetCollection<SimhubProfile>("SimhubProfile").Insert(profile);
+                return true;
             }
             catch (Exception e)
             {
                 SimhubUtils.WriteErrorLog($"InsertSimhubProfile() Exception {e.Message}");
+                return false;
             }
         }
-
         public SimhubProfile GetSimhubProfile(string workspaceId)
         {
             try

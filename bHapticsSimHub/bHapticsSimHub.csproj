@@ -43,9 +43,10 @@
     <Reference Include="GameReaderCommon">
       <HintPath>C:\Program Files (x86)\SimHub\GameReaderCommon.dll</HintPath>
     </Reference>
-    <Reference Include="LiteDB, Version=4.1.4.0, Culture=neutral, PublicKeyToken=4ee40123013c9f27, processorArchitecture=MSIL">
+    <Reference Include="LiteDB">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>C:\Program Files (x86)\SimHub\LiteDB.dll</HintPath>
+      <Private>False</Private>
     </Reference>
     <Reference Include="log4net, Version=2.0.15.0, Culture=neutral, PublicKeyToken=669e0ddf0bb1aa2a, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
