@@ -5,6 +5,8 @@ This is a SimHub plugin for [bHaptics devices](https://bhap.it/43z0cOb)
 * [bHaptics Player](https://bhap.it/42eQG0l) (v2.5.6.72 or higher)
 * [SimHub installation](https://www.simhubdash.com/download-2/)
 
+**Version compatibility:** Use plugin v1.0.4 with SimHub 9.13.12. If your SimHub version still ships LiteDB 4, use [plugin v1.0.3](https://github.com/bhaptics/tact-simhub/releases/tag/v1.0.3). Before updating, exit SimHub and back up `%LOCALAPPDATA%\bHaptics\bHapticsSimhubProfile.bh` if it exists.
+
 ## Installation
 ### 1. Download [the bHapticsSimHub.dll file](https://github.com/bhaptics/tact-simhub/releases/latest) from releases page
 ![download tact-simhub.dll file](images/download-tact-simhub.gif)
