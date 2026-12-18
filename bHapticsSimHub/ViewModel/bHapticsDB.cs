@@ -76,19 +76,26 @@ namespace bHapticsSimHub.ViewModel
                 throw;
             }
         }
-        public void InsertSimhubProfile(SimhubProfile profile)
+        public bool TryInsertSimhubProfile(SimhubProfile profile)
         {
+            var database = _bhapticsDb;
+            if (database == null)
+            {
+                SimhubUtils.WriteErrorLog("Cannot insert custom profile: database is not available.");
+                return false;
+            }
+
             try
             {
-                var col = _bhapticsDb.GetCollection<SimhubProfile>("SimhubProfile");
-                col.Insert(profile);
+                database.GetCollection<SimhubProfile>("SimhubProfile").Insert(profile);
+                return true;
             }
             catch (Exception e)
             {
                 SimhubUtils.WriteErrorLog($"InsertSimhubProfile() Exception {e.Message}");
+                return false;
             }
         }
-
         public SimhubProfile GetSimhubProfile(string workspaceId)
         {
             try

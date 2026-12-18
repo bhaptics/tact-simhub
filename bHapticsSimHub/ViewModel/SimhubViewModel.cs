@@ -362,72 +362,74 @@ namespace bHapticsSimHub
             var data = JsonConvert.DeserializeObject<Profile>(content);
             if (data != null)
             {
-                Items = new ObservableCollection<EffectProfile>(data.TactSuit);
-                SleevesItems = new ObservableCollection<EffectProfile>(data.TactSleeve);
-
-                OnPropertyChanged(nameof(Items));
-                OnPropertyChanged(nameof(SleevesItems));
-
+                ApplyProfile(data);
                 SimhubUtils.WriteLog("SetProfile OnPropertyChanged");
-
-                return data;
             }
 
-            return null;
+            return data;
         }
 
-        private void Import(object obj)
+        private void ApplyProfile(Profile profile)
+        {
+            Items = new ObservableCollection<EffectProfile>(profile.TactSuit);
+            SleevesItems = new ObservableCollection<EffectProfile>(profile.TactSleeve);
+
+            OnPropertyChanged(nameof(Items));
+            OnPropertyChanged(nameof(SleevesItems));
+        }
+
+        private async void Import(object obj)
         {
             var openFileDialog = new OpenFileDialog
             {
-                Filter = "bhaptics Profile 파일|*.bhaptics|텍스트 파일|*.txt|모든 파일|*.*",
-                FilterIndex = 1
+                Filter = "bhaptics Profile|*.bhaptics",
+                DefaultExt = ".bhaptics",
             };
 
-            if (openFileDialog.ShowDialog() == true)
+            if (openFileDialog.ShowDialog() != true)
             {
-                try
+                return;
+            }
+
+            try
+            {
+                string filePath = openFileDialog.FileName;
+                string error = await ImportProfileAsync(Path.GetFileNameWithoutExtension(filePath), File.ReadAllText(filePath));
+                if (error != null)
                 {
-                    string filePath = openFileDialog.FileName;
-                    string content = File.ReadAllText(filePath);
-
-                    if (Path.GetExtension(filePath).ToLower() == ".bhaptics")
-                    {
-                        Task.Run(() =>
-                        {
-                            var result = SetProfile(content);
-                            if (result != null)
-                            {
-                                var profile = new SimhubProfile
-                                {
-                                    Profile = result,
-                                    Id = Path.GetFileNameWithoutExtension(filePath),
-                                    IsDefault = false
-                                };
-
-                                SimhubUtils.WriteLog($"Import Id {profile.Id}");
-
-                                var gprofile = _db.GetSimhubProfile(profile.Id);
-                                if (gprofile == null)
-                                {
-                                    _db.InsertSimhubProfile(profile);
-                                    SelectedProfile = profile;
-                                    Profiles.Add(profile);
-                                }
-                                else
-                                {
-                                    MessageBox.Show("A profile with the same name already exists.");
-                                }
-                                
-                            }
-                        });
-                    }
-                }
-                catch (Exception ex)
-                {
-                    SimhubUtils.WriteErrorLog($"ImportCommonad Exception {ex.Message}");
+                    MessageBox.Show(error, "Import profile", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
             }
+            catch (Exception ex)
+            {
+                SimhubUtils.WriteErrorLog($"ImportCommonad Exception {ex.Message}");
+                MessageBox.Show("The selected profile could not be read.", "Import profile", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+
+        private async Task<string> ImportProfileAsync(string id, string content)
+        {
+            if (Profiles.Any(profile => string.Equals(profile.Id, id, StringComparison.OrdinalIgnoreCase)))
+            {
+                return "A profile with the same name already exists.";
+            }
+
+            var data = JsonConvert.DeserializeObject<Profile>(content);
+            if (data?.TactSuit == null || data.TactSleeve == null)
+            {
+                return "The selected file does not contain a valid profile.";
+            }
+
+            var profileToSave = new SimhubProfile { Id = id, Profile = data, IsDefault = false };
+            if (!await Task.Run(() => _db.TryInsertSimhubProfile(profileToSave)))
+            {
+                return "The profile could not be saved. The current profile was not changed.";
+            }
+
+            ApplyProfile(data);
+            Profiles.Add(profileToSave);
+            SelectedProfile = profileToSave;
+            return null;
         }
 
         private void Reset(object obj)
