@@ -180,7 +180,7 @@ namespace bHapticsSimHub
                 {
                     var res = Utils.GetMotorValue(SimhubViewModel.Instance.Items[5].MotorInfos);
                     var resL = Utils.GetSleeveLMotorValue(SimhubViewModel.Instance.SleevesItems[5].MotorInfos);
-                    var resR = Utils.GetSleeveLMotorValue(SimhubViewModel.Instance.SleevesItems[5].MotorInfos);
+                    var resR = Utils.GetSleeveRMotorValue(SimhubViewModel.Instance.SleevesItems[5].MotorInfos);
 
                     var wheelRumble = data.NewData.FeedbackData.FrontLeftWheelRumble * rumbleRatio;
                     var allamplitude = GetWheelAmplitude(data.NewData.FeedbackData, 0, isGranTurismo7);
@@ -202,7 +202,7 @@ namespace bHapticsSimHub
                 {
                     var res = Utils.GetMotorValue(SimhubViewModel.Instance.Items[6].MotorInfos);
                     var resL = Utils.GetSleeveLMotorValue(SimhubViewModel.Instance.SleevesItems[6].MotorInfos);
-                    var resR = Utils.GetSleeveLMotorValue(SimhubViewModel.Instance.SleevesItems[6].MotorInfos);
+                    var resR = Utils.GetSleeveRMotorValue(SimhubViewModel.Instance.SleevesItems[6].MotorInfos);
 
                     var wheelRumble = data.NewData.FeedbackData.FrontRightWheelRumble * rumbleRatio;
                     var allamplitude = GetWheelAmplitude(data.NewData.FeedbackData, 1, isGranTurismo7);
@@ -223,7 +223,7 @@ namespace bHapticsSimHub
                 {
                     var res = Utils.GetMotorValue(SimhubViewModel.Instance.Items[7].MotorInfos);
                     var resL = Utils.GetSleeveLMotorValue(SimhubViewModel.Instance.SleevesItems[7].MotorInfos);
-                    var resR = Utils.GetSleeveLMotorValue(SimhubViewModel.Instance.SleevesItems[7].MotorInfos);
+                    var resR = Utils.GetSleeveRMotorValue(SimhubViewModel.Instance.SleevesItems[7].MotorInfos);
 
                     var wheelRumble = data.NewData.FeedbackData.RearLeftWheelRumble * rumbleRatio;
                     var allamplitude = GetWheelAmplitude(data.NewData.FeedbackData, 2, isGranTurismo7);
@@ -245,7 +245,7 @@ namespace bHapticsSimHub
                 {
                     var res = Utils.GetMotorValue(SimhubViewModel.Instance.Items[8].MotorInfos);
                     var resL = Utils.GetSleeveLMotorValue(SimhubViewModel.Instance.SleevesItems[8].MotorInfos);
-                    var resR = Utils.GetSleeveLMotorValue(SimhubViewModel.Instance.SleevesItems[8].MotorInfos);
+                    var resR = Utils.GetSleeveRMotorValue(SimhubViewModel.Instance.SleevesItems[8].MotorInfos);
 
                     var wheelRumble = data.NewData.FeedbackData.RearRightWheelRumble * rumbleRatio;
                     var allamplitude = GetWheelAmplitude(data.NewData.FeedbackData, 3, isGranTurismo7);
